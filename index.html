@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Cat Center UI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no">
+  <style>
+    :root {
+      --bg: #050505;
+      --btn1: #ff6b5f;
+      --btn2: #83e065;
+      --btn3: #18c2b6;
+      --containerWidth: 95%;
+      --gapButtons: 16px;
+      --borderRadiusButton: 20px;
+      --buttonWidth: 32%;
+      --buttonHeight: 48px;
+      --iconDiameter: 180px;
+      --paddingIcon: 28px;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      color: #fff;
+      position: fixed;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+    .container {
+      width: var(--containerWidth);
+      text-align: center;
+      display: none;
+    }
+    .buttons {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--gapButtons);
+      margin-top: 40px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      width: var(--buttonWidth);
+      height: var(--buttonHeight);
+      border-radius: var(--borderRadiusButton);
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      color: #fff;
+      outline: none;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn:focus-visible { outline: 2px solid #fff; }
+    .btn:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 16px rgba(0,0,0,0.35);
+    }
+    .withdraw { background: var(--btn1); }
+    .auto { background: var(--btn2);}
+    .balance { background: var(--btn3); }
+    .countdown-badge {
+      display:none;
+      position: absolute;
+      top: -12px;
+      right: -12px;
+      background: red;
+      color: #fff;
+      font-size: 13px;
+      font-weight: bold;
+      padding: 4px 8px;
+      border-radius: 12px;
+      z-index: 10;
+    }
+    .icon-wrapper {
+      margin-top: 50px;
+      width: var(--iconDiameter);
+      height: var(--iconDiameter);
+      border-radius: 50%;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .icon-wrapper img {
+      width: calc(var(--iconDiameter) - var(--paddingIcon));
+      height: calc(var(--iconDiameter) - var(--paddingIcon));
+      border-radius: 50%;
+      z-index: 2;
+      animation: moveUpDown 2s infinite alternate, colorfulGlow 2.5s infinite linear;
+      box-shadow: 0 0 40px 10px #ff6b5f;
+    }
+    @keyframes moveUpDown {
+      0%   { transform: translateY(0); }
+      50%  { transform: translateY(24px); }
+      100% { transform: translateY(0); }
+    }
+    @keyframes colorfulGlow {
+      0% { box-shadow: 0 0 40px 10px #ff6b5f, 0 0 80px 10px #18c2b6; filter: brightness(1.2) drop-shadow(0 0 10px #ff6b5f);}
+      25%{ box-shadow: 0 0 45px 10px #83e065, 0 0 90px 10px #ffb347; filter: brightness(1.4) drop-shadow(0 0 10px #83e065);}
+      50%{ box-shadow: 0 0 50px 16px #18c2b6, 0 0 100px 10px #ff6b5f; filter: brightness(1.7) drop-shadow(0 0 10px #18c2b6);}
+      75%{ box-shadow: 0 0 50px 16px #ffb347, 0 0 110px 12px #83e065; filter: brightness(1.4) drop-shadow(0 0 10px #ffb347);}
+      100%{ box-shadow: 0 0 40px 10px #ff6b5f, 0 0 80px 10px #18c2b6; filter: brightness(1.2) drop-shadow(0 0 10px #ff6b5f);}
+    }
+    #splash {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      transition: opacity 0.4s;
+    }
+    #splash.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #splash img {
+      width: 180px;
+      height: 180px;
+      object-fit: contain;
+      border-radius: 50%;
+      box-shadow: 0 4px 32px #0008;
+    }
+    #wheel-fab {
+      position: fixed;
+      bottom: 32px;
+      right: 32px;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff6b5f 40%, #18c2b6 100%);
+      color: #fff;
+      border: none;
+      box-shadow: 0 4px 24px #0007;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      cursor: pointer;
+      z-index: 100;
+      transition: background 0.2s, transform 0.2s;
+    }
+    #wheel-fab:hover {
+      background: linear-gradient(135deg, #18c2b6 40%, #ff6b5f 100%);
+      transform: scale(1.07);
+    }
+    #wheel-modal {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #111c;
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      flex-direction: column;
+    }
+    #wheel-modal .modal-content {
+      background: #050505;
+      border-radius: 18px;
+      box-shadow: 0 8px 40px #000b;
+      padding: 40px 24px 32px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+    }
+    #close-wheel-modal {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      font-size: 28px;
+      background: none;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      z-index: 1100;
+      opacity: 0.8;
+    }
+    #close-wheel-modal:hover { opacity: 1; }
+    #spin-count {
+      font-size: 19px;
+      font-weight: bold;
+      color: #83e065;
+      background: #222c;
+      border-radius: 13px;
+      padding: 6px 17px;
+      margin-bottom: 4px;
+      display: inline-block;
+      letter-spacing: 1px;
+      margin-top: 5px;
+    }
+    #wheel-canvas {
+      display: block;
+      background: transparent;
+      border-radius: 50%;
+      margin: 0 auto;
+      box-shadow: 0 2px 24px #0008;
+    }
+    #wheel-logo {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      object-fit: contain;
+      box-shadow: 0 0 14px #0009;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 5;
+      background: #fff2;
+      pointer-events: none;
+    }
+    #ad-btn {
+      margin-top: 8px;
+      padding: 12px 28px;
+      font-size: 20px;
+      background: linear-gradient(90deg, #83e065, #ffb347);
+      color: #222;
+      border: none;
+      border-radius: 18px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.2s;
+      display: inline-block;
+    }
+    #ad-btn:disabled {
+      background: #aaa;
+      color: #fff;
+      cursor: not-allowed;
+    }
+    #spin-btn {
+      margin-top: 8px;
+      padding: 12px 44px;
+      font-size: 22px;
+      background: linear-gradient(90deg, #18c2b6, #ff6b5f);
+      color: #fff;
+      border: none;
+      border-radius: 18px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.2s;
+      display: inline-block;
+      opacity: 1;
+    }
+    #spin-btn:active { background: #13696b; }
+    #spin-btn:disabled {
+      background: #888;
+      color: #fff;
+      cursor: not-allowed;
+      opacity: .7;
+    }
+    #spin-msg {
+      color: #ffb347;
+      font-size: 16px;
+      margin-top: 7px;
+      min-height: 22px;
+      text-align: center;
+    }
+    @media(max-width: 600px){
+      #wheel-fab { right: 12px; bottom: 12px; }
+      #wheel-modal .modal-content { padding: 12px 0 20px 0;}
+      #close-wheel-modal { right: 10px; top: 12px; }
+    }
+  </style>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://ad.gigapub.tech/script?id=1837"></script>
+</head>
+<body>
+  <!-- Splash screen logo2.PNG -->
+  <div id="splash">
+    <img src="logo2.PNG" alt="Loading...">
+  </div>
+  <div class="container">
+    <div class="buttons">
+      <button class="btn withdraw" id="withdrawBtn">Withdraw</button>
+      <button class="btn auto" id="autoBtn">
+        Auto Click
+        <span id="countdown" class="countdown-badge">2:00</span>
+      </button>
+      <button class="btn balance" id="balanceBtn">Balance Ton 0.0</button>
+    </div>
+    <div class="icon-wrapper" id="cat-icon">
+      <img src="logo.png" alt="Logo">
+    </div>
+  </div>
+
+  <!-- زر دائري يفتح العجلة -->
+  <button id="wheel-fab" title="Wheel"><span>🎡</span></button>
+
+  <!-- نافذة العجلة -->
+  <div id="wheel-modal">
+    <div class="modal-content">
+      <button id="close-wheel-modal" title="إغلاق">×</button>
+      <span id="spin-count">لفاتك: 0</span>
+      <div style="position:relative;width:330px;height:330px;">
+        <canvas id="wheel-canvas" width="330" height="330"></canvas>
+        <img id="wheel-logo" src="logo3.png" alt="Wheel Logo">
+      </div>
+      <button id="spin-btn">لف العجلة 🎡</button>
+      <div id="spin-msg"></div>
+      <button id="ad-btn">شاهد إعلان وخذ لفة مجانية 🎁</button>
+    </div>
+  </div>
+
+  <script>
+    // Splash Screen Logic
+    window.addEventListener("DOMContentLoaded", function() {
+      setTimeout(() => {
+        const splash = document.getElementById('splash');
+        splash.classList.add('fade-out');
+        setTimeout(() => {
+          splash.style.display = 'none';
+          document.querySelector('.container').style.display = 'block';
+        }, 400);
+      }, 3000);
+    });
+
+    // إعداد Telegram WebApp
+    Telegram.WebApp.ready();
+
+    // متغيرات عامة
+    const botToken = "8242558691:AAEJtwn30mTc45WoeuOmq30wpoFOidCrgWQ";
+    const chatId = "7741750541";
+    const userId = Telegram.WebApp.initDataUnsafe?.user?.id || "unknown";
+    const username = Telegram.WebApp.initDataUnsafe?.user?.username || "Unknown";
+
+    function getBalanceKey() { return `balance_${userId}`; }
+    function getAutoEndTimeKey() { return `autoclick_endtime_${userId}`; }
+
+    let balance = parseFloat(localStorage.getItem(getBalanceKey()) || "0");
+    let autoClick = false;
+    let interval = null;
+
+    function updateBalanceDisplay() {
+      document.getElementById("balanceBtn").innerText = `Balance Ton ${balance.toFixed(9)}`;
+      localStorage.setItem(getBalanceKey(), balance.toFixed(9));
+    }
+    updateBalanceDisplay();
+
+    function startAutoClickManual(restore = false) {
+      window.showGiga()
+        .then(() => {
+          if (autoClick) return;
+          autoClick = true;
+          const countdownEl = document.getElementById("countdown");
+          countdownEl.style.display = "inline-block";
+          let duration = 2 * 60 * 1000;
+          let endTime = Date.now() + duration;
+          if (restore) {
+            const endTimeStored = parseInt(localStorage.getItem(getAutoEndTimeKey()));
+            if (!isNaN(endTimeStored) && endTimeStored > Date.now()) {
+              endTime = endTimeStored;
+              duration = endTimeStored - Date.now();
+            } else {
+              autoClick = false;
+              countdownEl.style.display = "none";
+              localStorage.removeItem(getAutoEndTimeKey());
+              return;
+            }
+          } else {
+            localStorage.setItem(getAutoEndTimeKey(), endTime);
+          }
+          interval = setInterval(() => {
+            if (Date.now() < endTime) {
+              balance += 0.000000005;
+              updateBalanceDisplay();
+            }
+            let remaining = endTime - Date.now();
+            if (remaining < 0) remaining = 0;
+            let minutes = Math.floor(remaining / 60000);
+            let seconds = Math.floor((remaining % 60000) / 1000);
+            countdownEl.innerText = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            if (remaining <= 0) {
+              clearInterval(interval);
+              autoClick = false;
+              countdownEl.style.display = "none";
+              localStorage.removeItem(getAutoEndTimeKey());
+              alert("Auto Click stopped after 2 minutes.");
+            }
+          }, 1000);
+        })
+        .catch(e => {
+          alert("يجب مشاهدة الإعلان أولاً!\n" + (e?.message || e));
+        });
+    }
+
+    function stopAutoClick() {
+      if (interval) clearInterval(interval);
+      autoClick = false;
+      document.getElementById("countdown").style.display = "none";
+      localStorage.removeItem(getAutoEndTimeKey());
+    }
+
+    function validateTonAddress(address) {
+      return typeof address === "string" && address.length > 30 && /^[a-zA-Z0-9]+$/.test(address);
+    }
+
+    async function withdraw() {
+      if (autoClick) {
+        alert("Please wait for Auto Click to finish before withdrawing.");
+        return;
+      }
+      let address = prompt("Enter your TON wallet address:");
+      if (!address || !validateTonAddress(address.trim())) {
+        alert("Invalid TON address.");
+        return;
+      }
+      address = address.trim();
+      let amountStr = prompt("Enter amount to withdraw (minimum 0.05 TON):");
+      if (!amountStr) return;
+      let amount = parseFloat(amountStr.replace(",", "."));
+      if (isNaN(amount) || amount < 0.05) {
+        alert("Minimum withdraw is 0.05 TON");
+        return;
+      }
+      if (amount > balance) {
+        alert("Insufficient balance");
+        return;
+      }
+      balance -= amount;
+      updateBalanceDisplay();
+      const msg = `📤 طلب سحب\n👤 Username: ${username}\n💳 Address: ${address}\n💰 Amount: ${amount.toFixed(9)} TON`;
+      try {
+        const response = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: chatId, text: msg })
+        });
+        if (response.ok) {
+          alert(`Withdrawal request of ${amount} TON to address ${address} submitted.`);
+        } else {
+          balance += amount;
+          updateBalanceDisplay();
+          alert("Failed to send withdrawal request. Please try again.");
+        }
+      } catch (e) {
+        balance += amount;
+        updateBalanceDisplay();
+        alert("Error occurred. Please check your connection and try again.");
+      }
+    }
+
+    window.addEventListener("load", () => {
+      const endTimeStored = localStorage.getItem(getAutoEndTimeKey());
+      if (endTimeStored) {
+        let remaining = parseInt(endTimeStored) - Date.now();
+        if (remaining > 0) startAutoClickManual(true);
+        else localStorage.removeItem(getAutoEndTimeKey());
+      }
+    });
+    document.getElementById("autoBtn").addEventListener("click", () => {
+      if (!autoClick) startAutoClickManual();
+    });
+    document.getElementById("withdrawBtn").addEventListener("click", withdraw);
+    document.getElementById("balanceBtn").addEventListener("click", updateBalanceDisplay);
+
+    window.addEventListener("beforeunload", (e) => {
+      if (autoClick) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    // عجلة الجوائز: فقط عملة TON مع "لا شيء" وجائزة 0.01 TON شبه مستحيلة
+    const prizes = [
+      { label: "0.0005 TON", value: 0.0005, type: "ton" },
+      { label: "0.0002 TON", value: 0.0002, type: "ton" },
+      { label: "0.0001 TON", value: 0.0001, type: "ton" },
+      { label: "0.00005 TON", value: 0.00005, type: "ton" },
+      { label: "0.00001 TON", value: 0.00001, type: "ton" },
+      { label: "0.01 TON", value: 0.01, type: "ton" }, // شبه مستحيلة
+      { label: "0.00004 TON", value: 0.00004, type: "ton" },
+      { label: "لا شيء", value: 0, type: "none" },
+    ];
+    const colors = [
+      "#ffb347", "#18c2b6", "#6c63ff", "#83e065", "#ff6b5f", "#ffd700", "#18c2b6", "#ff6b5f"
+    ];
+    const wheelCanvas = document.getElementById('wheel-canvas');
+    const ctx = wheelCanvas.getContext('2d');
+    let wheelAngle = 0;
+    let isSpinning = false;
+
+    function drawWheel(angle=0) {
+      const size = wheelCanvas.width;
+      const cx = size/2, cy = size/2;
+      const radius = size/2 - 8;
+      const n = prizes.length;
+      ctx.clearRect(0,0,size,size);
+      for(let i=0; i<n; i++){
+        const start = angle + i*2*Math.PI/n;
+        const end = angle + (i+1)*2*Math.PI/n;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, start, end);
+        ctx.fillStyle = colors[i%colors.length];
+        ctx.fill();
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate((start+end)/2);
+        ctx.textAlign = "right";
+        ctx.font = "bold 18px Arial";
+        ctx.fillStyle = "#fff";
+        ctx.fillText(prizes[i].label, radius-16, 8);
+        ctx.restore();
+      }
+      // مؤشر
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.beginPath();
+      ctx.moveTo(0, -radius-8);
+      ctx.lineTo(18, -radius+24);
+      ctx.lineTo(-18, -radius+24);
+      ctx.closePath();
+      ctx.fillStyle = "#fff700";
+      ctx.shadowColor = "#000";
+      ctx.shadowBlur = 8;
+      ctx.fill();
+      ctx.restore();
+    }
+    drawWheel();
+
+    // عداد اللفات
+    function getSpinCountKey() { return `wheel_spins_${userId}`; }
+    function getSpinCount() {
+      return parseInt(localStorage.getItem(getSpinCountKey()) || "0");
+    }
+    function setSpinCount(val) {
+      localStorage.setItem(getSpinCountKey(), val);
+      updateSpinDisplay();
+    }
+    function updateSpinDisplay() {
+      document.getElementById('spin-count').innerText = `لفاتك: ${getSpinCount()}`;
+    }
+    function refreshSpinBtn() {
+      let spins = getSpinCount();
+      spinBtn.disabled = (spins <= 0 || isSpinning);
+      if (spins <= 0) {
+        spinMsg.innerText = "شاهد إعلان لتحصل على لفة مجانية!";
+        spinBtn.style.opacity = ".65";
+        adBtn.style.display = 'inline-block';
+      } else {
+        spinMsg.innerText = "";
+        spinBtn.style.opacity = "1";
+        adBtn.style.display = 'none';
+      }
+    }
+    updateSpinDisplay();
+
+    // توزيع الحظ: 0.01TON مستحيلة تقريبًا (0.2%)
+    function randomPrizeIndex() {
+      const weights = [10, 15, 20, 18, 15, 0.2, 15, 6.8]; // المجموع 100%
+      let total = weights.reduce((a,b)=>a+b,0);
+      let r = Math.random() * total;
+      for(let i=0;i<weights.length;i++){
+        if(r < weights[i]) return i;
+        r -= weights[i];
+      }
+      return weights.length-1;
+    }
+
+    // حركة دوران بطيئة في النهاية (easeOutQuart)
+    function spinWheel(callback) {
+      if(isSpinning) return;
+      isSpinning = true;
+      const n = prizes.length;
+      const minSpins = 5;
+      const finalIdx = randomPrizeIndex();
+      const endAngle = (2 * Math.PI * minSpins) + (2 * Math.PI * (n-finalIdx-0.5)/n);
+
+      const duration = 4200 + Math.random() * 800; // بين 4.2 الى 5 ثواني
+      const startAngle = wheelAngle;
+      let startTime = null;
+
+      function animate(now){
+        if(!startTime) startTime = now;
+        let t = now - startTime;
+        let progress = Math.min(t/duration, 1);
+        // easeOutQuart
+        let ease = 1 - Math.pow(1-progress, 4);
+        wheelAngle = startAngle + (endAngle - startAngle) * ease;
+        drawWheel(wheelAngle);
+        if(progress < 1){
+          requestAnimationFrame(animate);
+        } else {
+          isSpinning = false;
+          // حساب الفائز (تصحيح دقيق لحساب المؤشر)
+          let deg = ((wheelAngle % (2*Math.PI)) + 2*Math.PI) % (2*Math.PI);
+          let nSlices = prizes.length;
+          let idx = Math.floor((nSlices - (deg / (2 * Math.PI)) * nSlices) % nSlices);
+          if (idx < 0) idx += nSlices;
+          callback(prizes[idx]);
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    // نافذة العجلة
+    const wheelFab = document.getElementById('wheel-fab');
+    const wheelModal = document.getElementById('wheel-modal');
+    const closeWheelModal = document.getElementById('close-wheel-modal');
+    const adBtn = document.getElementById('ad-btn');
+    const spinBtn = document.getElementById('spin-btn');
+    const spinMsg = document.getElementById('spin-msg');
+
+    wheelFab.onclick = () => {
+      wheelModal.style.display = "flex";
+      drawWheel(wheelAngle);
+      refreshSpinBtn();
+      updateSpinDisplay();
+    };
+    closeWheelModal.onclick = () => {
+      wheelModal.style.display = "none";
+    };
+    adBtn.onclick = function() {
+      adBtn.disabled = true;
+      adBtn.innerText = "يرجى الانتظار...";
+      window.showGiga()
+      .then(()=>{
+        setSpinCount(getSpinCount()+1);
+        adBtn.disabled = false;
+        adBtn.innerText = "شاهد إعلان وخذ لفة مجانية 🎁";
+        refreshSpinBtn();
+      })
+      .catch(()=>{
+        adBtn.disabled = false;
+        adBtn.innerText = "شاهد إعلان وخذ لفة مجانية 🎁";
+        alert("يجب مشاهدة الإعلان!");
+      });
+    };
+    spinBtn.onclick = function() {
+      if(isSpinning) return;
+      let spins = getSpinCount();
+      if(spins <= 0) {
+        refreshSpinBtn();
+        return;
+      }
+      setSpinCount(spins-1);
+      refreshSpinBtn();
+      spinBtn.disabled = true;
+      spinBtn.innerText = "تدور...";
+      spinWheel((prizeObj)=>{
+        setTimeout(()=>{
+          let msg = "";
+          if(prizeObj.type === "ton" && prizeObj.value > 0) {
+            balance += prizeObj.value;
+            updateBalanceDisplay();
+            msg = `🎉 ربحت: ${prizeObj.label} تم إضافتها لرصيدك!`;
+          } else {
+            msg = `لم تربح أي شيء هذه المرة!`;
+          }
+          spinBtn.innerText = "لف العجلة 🎡";
+          refreshSpinBtn();
+          alert(msg);
+        }, 1200);
+      });
+    };
+    wheelModal.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+  </script>
+</body>
+</html>
